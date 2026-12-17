@@ -50,9 +50,9 @@ purchasability are merged over the editorial catalogue in `src/data/catalog.ts`;
 if the store is unreachable the catalogue is used as-is, so the site always builds.
 
 **Cart & checkout:** the bag is a local preview persisted in your browser. Checkout
-is handed off to the existing WooCommerce checkout on beau.pk. Wiring the Store API
-cart (`/wc/store/v1/cart`) with a cart token and nonce is the next step if you want
-a fully headless checkout.
+opens WhatsApp with the order pre-filled (products, quantities, line totals,
+subtotal and an optional note) addressed to BEAU on +92 333 8889944, via
+`src/lib/whatsapp.ts`. No payment is processed on the site.
 
 ## Project structure
 
@@ -70,6 +70,8 @@ screenshots/        Playwright captures of every page (desktop + mobile)
 
 - `BEAU-STUDY.md` — brand, catalogue, asset inventory and content study
 - `DESIGN.md` — palette, type, layout, motion and component direction
+- `docs/VISUAL-ASSET-AUDIT.md` — what exists, what repeats, what is missing
+- `docs/AI-IMAGE-GENERATION-PROMPTS.md` — copy-paste prompt pack and manifest
 
 ## Asset provenance
 
@@ -78,7 +80,7 @@ Product names, prices and descriptions belong to BEAU.
 
 ## Known limitations
 
-- No admin credentials: checkout stays on beau.pk.
+- No admin credentials: checkout is a WhatsApp order handoff, not a payment flow.
 - The original store has no populated categories, ingredient lists or reviews;
   the catalogue groups and copy are editorial.
 - Journal entries are sample editorial content.

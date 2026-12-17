@@ -20,6 +20,14 @@ export function ArrowRight(props: IconProps) {
   );
 }
 
+export function ArrowLeft(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M20 12H5M11 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
 export function ArrowUpRight(props: IconProps) {
   return (
     <svg {...base} {...props}>
@@ -195,6 +203,15 @@ export function Check(props: IconProps) {
   return (
     <svg {...base} {...props}>
       <path d="m5 12 4.5 4.5L19 7" />
+    </svg>
+  );
+}
+
+export function WhatsApp(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M12.04 2.5a9.4 9.4 0 0 0-8.1 14.1L2.6 21.4l4.9-1.3a9.4 9.4 0 1 0 4.54-17.6Zm0 17.2a7.8 7.8 0 0 1-4-1.1l-.28-.17-2.9.76.78-2.83-.18-.29a7.8 7.8 0 1 1 6.58 3.63Z" />
+      <path d="M17.1 14.1c-.26-.13-1.55-.76-1.79-.85-.24-.08-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07a6.6 6.6 0 0 1-3.33-2.9c-.15-.26.02-.4.11-.53.12-.17.26-.3.4-.47.13-.17.17-.3.26-.47.09-.17.04-.32-.02-.45l-.76-1.83c-.2-.48-.4-.42-.56-.42h-.47c-.17 0-.43.06-.66.3-.22.26-.86.85-.86 2.07s.88 2.4 1 2.57c.13.17 1.73 2.73 4.2 3.72 1.87.76 2.25.6 2.66.57.4-.04 1.55-.64 1.77-1.25.22-.62.22-1.15.15-1.26-.06-.11-.24-.17-.5-.3Z" />
     </svg>
   );
 }

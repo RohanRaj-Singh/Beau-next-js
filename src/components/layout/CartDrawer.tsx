@@ -5,11 +5,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect } from 'react';
 
-import { ArrowRight, Bag, Close, Minus, Plus } from '@/components/ui/Icons';
+import { Bag, Close, Minus, Plus, WhatsApp } from '@/components/ui/Icons';
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart';
 import { EASE } from '@/lib/motion';
 import { useBodyLock } from '@/lib/use-body-lock';
 import { formatPrice } from '@/lib/utils';
+import { buildWhatsAppOrderLink } from '@/lib/whatsapp';
 
 export function CartDrawer() {
   const isOpen = useCart((state) => state.isOpen);
@@ -19,6 +20,7 @@ export function CartDrawer() {
   const remove = useCart((state) => state.remove);
   const reduce = useReducedMotion();
   const subtotal = cartSubtotal(lines);
+  const whatsappHref = buildWhatsAppOrderLink(lines);
 
   useBodyLock(isOpen);
 
@@ -158,15 +160,15 @@ export function CartDrawer() {
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-taupe">
                     Complimentary express shipping over Rs 2,000. This preview bag is kept on
-                    your device; checkout continues on beau.pk.
+                    your device; checkout continues on WhatsApp.
                   </p>
                   <a
-                    href="https://beau.pk/cart/"
+                    href={whatsappHref}
                     target="_blank"
                     rel="noreferrer"
                     className="btn-solid mt-5 w-full"
                   >
-                    Checkout on beau.pk <ArrowRight className="h-4 w-4" />
+                    Checkout on WhatsApp <WhatsApp className="h-4 w-4" />
                   </a>
                   <button type="button" onClick={close} className="btn-ghost mt-4 w-full justify-center">
                     Continue shopping

@@ -41,3 +41,6 @@ next-env.d.ts
 
 /pa11y-reports
 /.tmp-skills
+
+# scratch generation folders
+/tmp/

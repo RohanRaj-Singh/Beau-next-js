@@ -4,10 +4,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { ArrowRight, Bag, Close, Minus, Plus } from '@/components/ui/Icons';
+import { ArrowRight, Bag, Close, Minus, Plus, WhatsApp } from '@/components/ui/Icons';
 import { cartSubtotal, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/utils';
 import { useMounted } from '@/lib/use-mounted';
+import { buildWhatsAppOrderLink } from '@/lib/whatsapp';
 
 const FREE_SHIPPING = 2000;
 
@@ -20,6 +21,7 @@ export function CartPageContent() {
   const remaining = Math.max(0, FREE_SHIPPING - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
   const [note, setNote] = useState('');
+  const whatsappHref = buildWhatsAppOrderLink(lines, note);
 
   if (!mounted) {
     return <div className="shell min-h-[40vh] py-16" aria-busy="true" />;
@@ -142,7 +144,7 @@ export function CartPageContent() {
             <div className="flex items-center justify-between">
               <dt className="text-taupe">Shipping</dt>
               <dd className="text-[0.65rem] uppercase tracking-wide text-gold-deep">
-                {remaining > 0 ? 'Calculated at checkout' : 'Complimentary'}
+                {remaining > 0 ? 'Confirmed on WhatsApp' : 'Complimentary'}
               </dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-espresso/10 pt-4">
@@ -163,16 +165,16 @@ export function CartPageContent() {
           />
 
           <a
-            href="https://beau.pk/cart/"
+            href={whatsappHref}
             target="_blank"
             rel="noreferrer"
             className="btn-solid mt-6 w-full"
           >
-            Checkout on beau.pk <ArrowRight className="h-4 w-4" />
+            Checkout on WhatsApp <WhatsApp className="h-4 w-4" />
           </a>
           <p className="mt-4 text-[0.6rem] leading-relaxed text-taupe/70">
-            This preview bag is stored on your device. Payment and delivery options are handled by
-            the WooCommerce checkout on beau.pk.
+            This preview bag is stored on your device. Send it to BEAU on WhatsApp to confirm
+            delivery and payment.
           </p>
         </aside>
       </div>
