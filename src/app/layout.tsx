@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
-  keywords: ['BEAU', 'skincare', 'WooCommerce', 'Pakistan', 'natural beauty'],
+  keywords: ['BEAU', 'skincare', 'Pakistan', 'natural beauty', 'skincare routine'],
   openGraph: {
     title: `${SITE.name} — Feel the natural beauty`,
     description: SITE.description,

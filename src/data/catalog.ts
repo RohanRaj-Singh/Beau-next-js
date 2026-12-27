@@ -1,4 +1,4 @@
-import type { BeauProduct } from '@/lib/types';
+import type { BeauProduct, JournalEntry } from '@/lib/types';
 
 /**
  * Editorial catalogue for the BEAU storefront.
@@ -8,6 +8,27 @@ import type { BeauProduct } from '@/lib/types';
  * storefront while staying faithful to the original product claims.
  */
 export const PRODUCTS: BeauProduct[] = [
+  {
+    id: 792,
+    slug: 'skin-clarity-collection',
+    name: 'Skin Clarity Collection',
+    subtitle: 'Cleanse · treat · renew',
+    price: 3499,
+    regularPrice: 4000,
+    currency: 'PKR',
+    category: 'Sets',
+    badge: 'Set',
+    shortDescription:
+      'The complete ritual, together: Clarity Revive Face Wash, Advanced Peptide Serum and Overnight Cream in one considered set.',
+    description:
+      'Three steps, one clear ritual. Begin with Clarity Revive Face Wash to lift the day away, follow with Advanced Peptide Serum to brighten and smooth, then seal it all in with Overnight Cream while you sleep. Made for skin working on clarity, tone and hydration — and for anyone who would rather decide once and glow.',
+    howToUse:
+      'Evening: cleanse with the face wash, pat dry, press two to three drops of serum into skin, then finish with a layer of overnight cream. In the morning, cleanse and follow with serum and SPF.',
+    images: ['/beau/products/skin-clarity-collection-01.jpg'],
+    href: 'https://api.beau.pk/product/beau-skin-clarity-collection/',
+    purchasable: true,
+    external: false,
+  },
   {
     id: 790,
     slug: 'advanced-peptide-serum',
@@ -193,7 +214,7 @@ export const PRODUCTS: BeauProduct[] = [
 
 export const CATEGORIES = ['All', 'Serums', 'Cleansers', 'Moisturisers', 'Body', 'Sets'] as const;
 
-export const JOURNAL_ENTRIES = [
+export const JOURNAL_ENTRIES: JournalEntry[] = [
   {
     slug: 'the-ritual-of-slowing-down',
     title: 'The ritual of slowing down',
@@ -203,6 +224,23 @@ export const JOURNAL_ENTRIES = [
     readTime: '4 min read',
     image: '/beau/editorial/mood-02.jpeg',
     date: 'December 2026',
+    sections: [
+      {
+        text: 'The most luxurious thing you can do for your skin is not another step. It is attention. A few unhurried minutes, morning and evening, with products you understand and enjoy using.',
+      },
+      {
+        heading: 'Why fewer steps feel better',
+        text: 'When a shelf is crowded, every routine becomes a negotiation. A short ritual — cleanse, treat, seal — is easier to repeat, and consistency is what skin responds to. Three considered formulas will always outperform ten half-used ones.',
+      },
+      {
+        heading: 'A ritual you can keep',
+        text: 'Start with warm water and clean hands. Take your time massaging your cleanser in, press your serum into damp skin and let your cream settle. Notice the texture, the scent, the quiet. That is the point.',
+      },
+      {
+        heading: 'The long view',
+        text: 'Skin changes slowly. The goal is not a new face by Friday; it is skin that feels comfortable, looks rested and is cared for every day. Slower rituals make that ordinary — and that is where real radiance lives.',
+      },
+    ],
   },
   {
     slug: 'a-night-cream-that-earns-its-place',
@@ -213,6 +251,23 @@ export const JOURNAL_ENTRIES = [
     readTime: '5 min read',
     image: '/beau/editorial/mood-05.jpeg',
     date: 'November 2026',
+    sections: [
+      {
+        text: 'Night is when skin does its quiet repair work. A good night cream supports that work: it holds moisture in, softens the surface and leaves skin feeling comfortable by morning.',
+      },
+      {
+        heading: 'What to look for',
+        text: 'Look for a cream that feels rich but absorbs without sitting on the surface. Ingredients that hydrate and support the skin barrier matter more than a long list of novelties — and the texture has to be one you actually want to wear every night.',
+      },
+      {
+        heading: 'How to layer it',
+        text: 'Cleanse thoroughly, then press your serum into slightly damp skin. Wait a moment, warm a small amount of cream between your fingertips and apply it to face and neck, sweeping upward and outward. That is the whole ritual.',
+      },
+      {
+        heading: 'What to skip',
+        text: 'More is not better at night. Skip the pile of overnight masks and unnecessary layers; one well-chosen night cream, used consistently, is enough. Let it work while you sleep.',
+      },
+    ],
   },
   {
     slug: 'skin-minimalism-not-deprivation',
@@ -223,6 +278,23 @@ export const JOURNAL_ENTRIES = [
     readTime: '3 min read',
     image: '/beau/editorial/still-01.jpg',
     date: 'November 2026',
+    sections: [
+      {
+        text: 'Skin minimalism is often mistaken for deprivation: fewer products, less moisture, less care. The BEAU approach is the opposite. It is about choosing fewer, better formulas and using them fully.',
+      },
+      {
+        heading: 'Cleanse. Treat. Seal.',
+        text: 'Cleanse gently, without stripping. Treat with a serum that answers what your skin is asking for. Seal with a moisturiser or night cream that keeps everything comfortable. Three steps, each with a clear job.',
+      },
+      {
+        heading: 'Room for skin to be skin',
+        text: 'A shorter routine leaves room for your skin to do its own work. It also makes it easier to notice what actually helps and what simply adds noise. When everything has a reason to be there, results are easier to see.',
+      },
+      {
+        heading: 'Where to start',
+        text: 'If you are starting from scratch, begin with a gentle cleanser and a moisturiser that suits your skin, then add a serum once you know what you want to target. Build slowly. Keep what works.',
+      },
+    ],
   },
 ];
 

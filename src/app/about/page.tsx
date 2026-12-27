@@ -134,7 +134,7 @@ export default function AboutPage() {
       <section className="bg-espresso py-16 text-cream lg:py-20">
         <div className="shell grid grid-cols-2 gap-8 text-center lg:grid-cols-4">
           {[
-            ['08', 'considered formulas'],
+            ['09', 'considered formulas'],
             ['01', 'standard for every product'],
             ['07', 'day easy returns'],
             ['00', 'shortcuts'],

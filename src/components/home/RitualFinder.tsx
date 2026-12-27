@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { ArrowRight, Plus } from '@/components/ui/Icons';
@@ -102,12 +103,12 @@ export function RitualFinder({ products }: { products: BeauProduct[] }) {
             >
               Add this ritual <Plus className="h-3.5 w-3.5" />
             </button>
-            <a
-              href="https://beau.pk/shop/"
+            <Link
+              href="/shop"
               className="ml-5 inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-wide text-cream/45 hover:text-cream"
             >
               Browse all <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

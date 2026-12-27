@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 
-import { ArrowUpRight, Close } from '@/components/ui/Icons';
+import { Close } from '@/components/ui/Icons';
 import { NAV } from '@/data/site';
 import { useBodyLock } from '@/lib/use-body-lock';
 import { EASE } from '@/lib/motion';
@@ -83,19 +83,35 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 ))}
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-espresso/10 pt-5">
-                <a
-                  href="https://beau.pk/my-account/"
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-espresso/10 pt-5">
+                <Link
+                  href="/account"
+                  onClick={onClose}
                   className="text-[0.65rem] uppercase tracking-wide text-taupe"
                 >
                   Account
-                </a>
-                <a
-                  href="https://beau.pk"
-                  className="inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-wide text-taupe"
+                </Link>
+                <Link
+                  href="/wishlist"
+                  onClick={onClose}
+                  className="text-[0.65rem] uppercase tracking-wide text-taupe"
                 >
-                  beau.pk <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                  Wishlist
+                </Link>
+                <Link
+                  href="/track-order"
+                  onClick={onClose}
+                  className="text-[0.65rem] uppercase tracking-wide text-taupe"
+                >
+                  Track order
+                </Link>
+                <Link
+                  href="/faq"
+                  onClick={onClose}
+                  className="text-[0.65rem] uppercase tracking-wide text-taupe"
+                >
+                  FAQ
+                </Link>
               </div>
             </div>
           </nav>

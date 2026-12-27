@@ -2,26 +2,28 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
 
 import { ArrowRight, Bag, Close, Minus, Plus, WhatsApp } from '@/components/ui/Icons';
 import { cartSubtotal, useCart } from '@/lib/cart';
+import { calculateShipping, type ShippingPolicy } from '@/lib/shipping';
 import { formatPrice } from '@/lib/utils';
 import { useMounted } from '@/lib/use-mounted';
 import { buildWhatsAppOrderLink } from '@/lib/whatsapp';
 
-const FREE_SHIPPING = 2000;
-
-export function CartPageContent() {
+export function CartPageContent({ shipping }: { shipping: ShippingPolicy }) {
   const mounted = useMounted();
   const lines = useCart((state) => state.lines);
   const setQuantity = useCart((state) => state.setQuantity);
   const remove = useCart((state) => state.remove);
   const subtotal = cartSubtotal(lines);
-  const remaining = Math.max(0, FREE_SHIPPING - subtotal);
-  const progress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
-  const [note, setNote] = useState('');
-  const whatsappHref = buildWhatsAppOrderLink(lines, note);
+  const shippingCost = calculateShipping(subtotal, shipping);
+  const total = subtotal + shippingCost;
+  const remaining = Math.max(0, shipping.freeThreshold - subtotal);
+  const progress =
+    shipping.freeThreshold > 0
+      ? Math.min(100, (subtotal / shipping.freeThreshold) * 100)
+      : 100;
+  const whatsappHref = buildWhatsAppOrderLink(lines);
 
   if (!mounted) {
     return <div className="shell min-h-[40vh] py-16" aria-busy="true" />;
@@ -131,7 +133,7 @@ export function CartPageContent() {
             </div>
             <p className="mt-3 text-[0.65rem] leading-relaxed text-taupe">
               {remaining > 0
-                ? `You are ${formatPrice(remaining)} away from complimentary express shipping.`
+                ? `You are ${formatPrice(remaining)} away from complimentary express shipping. A flat ${formatPrice(shipping.flatRate)} delivery fee applies below that.`
                 : 'Complimentary express shipping is on us.'}
             </p>
           </div>
@@ -143,38 +145,36 @@ export function CartPageContent() {
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-taupe">Shipping</dt>
-              <dd className="text-[0.65rem] uppercase tracking-wide text-gold-deep">
-                {remaining > 0 ? 'Confirmed on WhatsApp' : 'Complimentary'}
+              <dd
+                className={
+                  shippingCost === 0
+                    ? 'text-[0.65rem] uppercase tracking-wide text-gold-deep'
+                    : undefined
+                }
+              >
+                {shippingCost === 0 ? 'Complimentary' : formatPrice(shippingCost)}
               </dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-espresso/10 pt-4">
               <dt className="font-display text-xl">Total</dt>
-              <dd className="font-display text-2xl">{formatPrice(subtotal)}</dd>
+              <dd className="font-display text-2xl">{formatPrice(total)}</dd>
             </div>
           </dl>
 
-          <label htmlFor="order-note" className="mt-6 block text-[0.6rem] uppercase tracking-wide text-taupe">
-            A note for your order
-          </label>
-          <input
-            id="order-note"
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            className="field"
-            placeholder="Optional"
-          />
-
+          <Link href="/checkout" className="btn-solid mt-6 w-full">
+            Continue to checkout <ArrowRight className="h-4 w-4" />
+          </Link>
           <a
             href={whatsappHref}
             target="_blank"
             rel="noreferrer"
-            className="btn-solid mt-6 w-full"
+            className="btn-ghost mt-4 w-full justify-center text-taupe"
           >
-            Checkout on WhatsApp <WhatsApp className="h-4 w-4" />
+            Order via WhatsApp <WhatsApp className="h-4 w-4" />
           </a>
           <p className="mt-4 text-[0.6rem] leading-relaxed text-taupe/70">
-            This preview bag is stored on your device. Send it to BEAU on WhatsApp to confirm
-            delivery and payment.
+            Your bag is stored on this device. Delivery and payment are confirmed on the next
+            step.
           </p>
         </aside>
       </div>

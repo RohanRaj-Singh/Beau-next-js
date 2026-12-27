@@ -5,11 +5,13 @@ import { notFound } from 'next/navigation';
 import { AddToBag } from '@/components/product/AddToBag';
 import { ProductGallery } from '@/components/product/ProductGallery';
 import { ProductGrid } from '@/components/product/ProductGrid';
+import { ProductReviews } from '@/components/product/ProductReviews';
 import { Accordion } from '@/components/ui/Accordion';
 import { ArrowRight, Flask, Return, Truck } from '@/components/ui/Icons';
+import { Stars } from '@/components/ui/Stars';
 import { PRODUCTS } from '@/data/catalog';
 import { discountPercent, formatPrice } from '@/lib/utils';
-import { getProduct, getRelatedProducts } from '@/lib/woo';
+import { getProduct, getProductReviews, getRelatedProducts } from '@/lib/woo';
 
 export function generateStaticParams() {
   return PRODUCTS.map((product) => ({ slug: product.slug }));
@@ -37,10 +39,21 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [product, related] = await Promise.all([getProduct(slug), getRelatedProducts(slug, 4)]);
-
+  const product = await getProduct(slug);
   if (!product) notFound();
 
+  const [related, reviews] = await Promise.all([
+    getRelatedProducts(slug, 4),
+    getProductReviews(product.id),
+  ]);
+
+  const ratedReviews = reviews.filter((review) => review.rating > 0);
+  const reviewsAverage =
+    ratedReviews.length > 0
+      ? ratedReviews.reduce((sum, review) => sum + review.rating, 0) / ratedReviews.length
+      : 0;
+  const averageRating = product.rating && product.rating > 0 ? product.rating : reviewsAverage;
+  const reviewCount = product.reviewCount ?? reviews.length;
   const off = discountPercent(product.price, product.regularPrice);
 
   return (
@@ -69,6 +82,23 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <p className="eyebrow text-gold-deep">{product.category}</p>
             <h1 className="mt-3 text-display-md lg:text-[3.2rem]">{product.name}</h1>
             <p className="mt-3 font-display text-xl italic text-taupe">{product.subtitle}</p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Stars rating={averageRating} size={14} />
+              <span className="text-[0.62rem] uppercase tracking-wide text-taupe">
+                {reviewCount > 0
+                  ? `${averageRating > 0 ? averageRating.toFixed(1) : '—'} · ${reviewCount} ${
+                      reviewCount === 1 ? 'review' : 'reviews'
+                    }`
+                  : 'No reviews yet'}
+              </span>
+              <a
+                href="#reviews"
+                className="text-[0.62rem] uppercase tracking-wide text-gold-deep underline-offset-4 hover:underline"
+              >
+                {reviewCount > 0 ? 'Read reviews' : 'Write a review'}
+              </a>
+            </div>
 
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               <span className="font-display text-3xl">{formatPrice(product.price)}</span>
@@ -120,15 +150,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   title: 'Ingredients & full list',
                   content: (
                     <p>
-                      The full ingredient list is published with this product on beau.pk.
-                      <a
-                        href={product.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="ml-1 text-espresso underline underline-offset-4 hover:text-gold-deep"
+                      The full ingredient list is printed on the carton. If you have sensitive
+                      skin or a specific question, our team is happy to help —{' '}
+                      <Link
+                        href="/contact"
+                        className="text-espresso underline underline-offset-4 hover:text-gold-deep"
                       >
-                        View the original listing
-                      </a>
+                        talk to us
+                      </Link>
                       .
                     </p>
                   ),
@@ -137,19 +166,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             />
 
             <div className="mt-8 flex flex-col gap-2 bg-champagne/40 px-5 py-4 text-[0.62rem] uppercase tracking-wide text-taupe sm:flex-row sm:items-center sm:justify-between">
-              <span>WooCommerce storefront · beau.pk</span>
+              <span>Secure checkout · Cash on delivery available</span>
               <a
-                href={product.href}
-                target="_blank"
-                rel="noreferrer"
+                href="#reviews"
                 className="flex items-center gap-2 text-espresso hover:text-gold-deep"
               >
-                Buy on beau.pk <ArrowRight className="h-3.5 w-3.5" />
+                {reviewCount > 0 ? 'Read reviews' : 'Write a review'}{' '}
+                <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
         </div>
       </section>
+
+      <ProductReviews
+        productId={product.id}
+        productName={product.name}
+        reviews={reviews}
+        averageRating={averageRating}
+        reviewCount={reviewCount}
+      />
 
       <section className="border-t border-espresso/10 bg-cream/60 py-16 lg:py-24">
         <div className="shell">

@@ -39,9 +39,6 @@ export function EditorialBand() {
             beauty routines. Our editors are obsessed.”
           </blockquote>
           <p className="mt-8 text-[0.6rem] uppercase tracking-luxe text-gold">Vogue</p>
-          <p className="mt-1 text-[0.6rem] uppercase tracking-wide text-cream/40">
-            As featured on beau.pk
-          </p>
           <Link href="/shop" className="btn-ghost mt-10 text-cream hover:text-gold">
             Shop the edit <ArrowRight className="h-4 w-4" />
           </Link>

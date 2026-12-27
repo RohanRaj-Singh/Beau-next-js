@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { ArrowRight, Plus } from '@/components/ui/Icons';
+import { Stars } from '@/components/ui/Stars';
+import { WishlistButton } from '@/components/product/WishlistButton';
 import { useCart } from '@/lib/cart';
 import { EASE } from '@/lib/motion';
 import type { BeauProduct } from '@/lib/types';
@@ -50,6 +52,11 @@ export function ProductCard({ product, index = 0, preload = false }: ProductCard
           />
         </Link>
 
+        <WishlistButton
+          product={product}
+          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 backdrop-blur transition-colors hover:bg-cream"
+        />
+
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-2">
           {product.badge && (
             <span className="bg-cream/95 px-2.5 py-1 text-[0.55rem] font-medium uppercase tracking-wide text-espresso">
@@ -92,6 +99,15 @@ export function ProductCard({ product, index = 0, preload = false }: ProductCard
               {product.name}
             </Link>
           </h3>
+          {product.rating && product.rating > 0 ? (
+            <div className="mt-1.5 flex items-center gap-1.5">
+              <Stars rating={product.rating} size={11} />
+              <span className="text-[0.6rem] text-taupe">
+                {product.rating.toFixed(1)}
+                {product.reviewCount ? ` (${product.reviewCount})` : ''}
+              </span>
+            </div>
+          ) : null}
           <p className="mt-1 text-[0.6rem] uppercase tracking-wide text-taupe">{product.category}</p>
         </div>
         <div className="shrink-0 text-right">

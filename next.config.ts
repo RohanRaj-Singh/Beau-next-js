@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         hostname: 'beau.pk',
         pathname: '/wp-content/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'api.beau.pk',
+        pathname: '/wp-content/**',
+      },
     ],
   },
 };

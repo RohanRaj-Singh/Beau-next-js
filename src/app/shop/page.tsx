@@ -26,7 +26,7 @@ export default async function ShopPage({
               The <em className="text-gold">collection</em>
             </h1>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-taupe sm:text-base">
-              Eight considered formulas for cleanse, treat and nourish. Made for real skin, real
+              Nine considered formulas for cleanse, treat and nourish. Made for real skin, real
               mornings and the ritual in between.
             </p>
           </div>

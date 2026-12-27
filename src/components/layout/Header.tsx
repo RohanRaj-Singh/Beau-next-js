@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Bag, Menu, Search } from '@/components/ui/Icons';
+import { Bag, Heart, Menu, Search } from '@/components/ui/Icons';
 import { NAV } from '@/data/site';
 import { cartCount, useCart } from '@/lib/cart';
 import { cn } from '@/lib/utils';
 import { useMounted } from '@/lib/use-mounted';
 import type { BeauProduct } from '@/lib/types';
+import { useWishlist } from '@/lib/wishlist';
 
 import { MobileMenu } from './MobileMenu';
 import { SearchOverlay } from './SearchOverlay';
@@ -28,6 +29,7 @@ export function Header({ products }: HeaderProps) {
   const lines = useCart((state) => state.lines);
   const openCart = useCart((state) => state.open);
   const count = cartCount(lines);
+  const wishlistCount = useWishlist((state) => state.items.length);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -108,10 +110,27 @@ export function Header({ products }: HeaderProps) {
               <Search className="h-[1.15rem] w-[1.15rem]" />
             </button>
 
-            <a
-              href="https://beau.pk/my-account/"
+            <Link
+              href="/wishlist"
+              className="relative hidden p-2 text-espresso transition-colors hover:text-gold-deep sm:inline-flex"
+              aria-label={
+                mounted && wishlistCount > 0
+                  ? `Wishlist, ${wishlistCount} saved`
+                  : 'Wishlist'
+              }
+            >
+              <Heart className="h-[1.15rem] w-[1.15rem]" />
+              {mounted && wishlistCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 font-sans text-[0.5rem] font-medium leading-none text-cream">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/account"
               className="hidden p-2 text-espresso transition-colors hover:text-gold-deep sm:inline-flex"
-              aria-label="Account on beau.pk"
+              aria-label="Account"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -125,7 +144,7 @@ export function Header({ products }: HeaderProps) {
                 <circle cx="12" cy="8" r="3.5" />
                 <path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" />
               </svg>
-            </a>
+            </Link>
 
             <button
               type="button"

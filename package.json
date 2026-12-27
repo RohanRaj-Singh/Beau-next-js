@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "sync:woo": "node scripts/sync-woo-products.mjs",
+    "sync:wp": "node scripts/sync-wp-content.mjs"
   },
   "dependencies": {
     "motion": "^14.14.0",

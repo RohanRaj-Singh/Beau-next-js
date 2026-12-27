@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AddToBag } from '@/components/product/AddToBag';
 import { ArrowRight } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
+import { Stars } from '@/components/ui/Stars';
 import { CAMPAIGN_IMAGES } from '@/data/campaign-assets';
 import { campaignImage } from '@/lib/campaign';
 import type { BeauProduct } from '@/lib/types';
@@ -77,6 +78,18 @@ export function NewArrival({ product }: { product: BeauProduct }) {
             The new <em className="text-gold">serum.</em>
           </h2>
           <p className="mt-3 font-display text-2xl text-espresso/80">{product.name}</p>
+
+          {product.rating && product.rating > 0 ? (
+            <div className="mt-3 flex items-center gap-2">
+              <Stars rating={product.rating} size={13} />
+              <span className="text-[0.62rem] uppercase tracking-wide text-taupe">
+                {product.rating.toFixed(1)}
+                {product.reviewCount
+                  ? ` · ${product.reviewCount} ${product.reviewCount === 1 ? 'review' : 'reviews'}`
+                  : ''}
+              </span>
+            </div>
+          ) : null}
 
           <div className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="font-display text-3xl">{formatPrice(product.price)}</span>

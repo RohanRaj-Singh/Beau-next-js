@@ -4,8 +4,6 @@ export const SITE = {
   description:
     'Clean, skin-centric skincare from BEAU Natural Care. Botanical care, quiet luxury and everyday rituals for skin that looks like skin.',
   url: 'https://beau.pk',
-  instagram: 'https://beau.pk',
-  facebook: 'https://beau.pk',
 };
 
 export const NAV = [
@@ -23,22 +21,25 @@ export const FOOTER_LINKS = {
     { label: 'Cleansers', href: '/shop?category=Cleansers' },
     { label: 'Moisturisers', href: '/shop?category=Moisturisers' },
     { label: 'Body', href: '/shop?category=Body' },
+    { label: 'Sets', href: '/shop?category=Sets' },
   ],
   help: [
-    { label: 'Shipping & returns', href: '/contact#shipping' },
-    { label: 'Track your order', href: 'https://beau.pk/my-account/' },
+    { label: 'Shipping & returns', href: '/policies/shipping-returns' },
+    { label: 'Track your order', href: '/track-order' },
+    { label: 'Your account', href: '/account' },
+    { label: 'FAQ', href: '/faq' },
     { label: 'Contact us', href: '/contact' },
-    { label: 'Wishlist', href: 'https://beau.pk/wishlist/' },
   ],
   about: [
     { label: 'Our story', href: '/about' },
     { label: 'The journal', href: '/journal' },
-    { label: 'The BEAU standard', href: '/about#standard' },
+    { label: 'Wishlist', href: '/wishlist' },
+    { label: 'Privacy policy', href: '/policies/privacy' },
   ],
 };
 
 export const ANNOUNCEMENTS = [
   'Complimentary express shipping on orders over Rs 2,000',
   'Dermatologically tested · 7-day easy returns',
-  'New: the Advanced Peptide Serum',
+  'New: the Skin Clarity Collection',
 ];

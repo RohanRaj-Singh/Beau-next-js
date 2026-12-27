@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { JOURNAL_ENTRIES } from '@/data/catalog';
+import { getJournalEntries } from '@/lib/journal';
 
-export function JournalTeaser() {
+export async function JournalTeaser() {
+  const entries = (await getJournalEntries()).slice(0, 3);
+
   return (
     <section className="shell py-20 lg:py-28">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -24,9 +26,9 @@ export function JournalTeaser() {
       </div>
 
       <div className="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-6 lg:mt-16">
-        {JOURNAL_ENTRIES.map((entry, index) => (
+        {entries.map((entry, index) => (
           <Reveal key={entry.slug} delay={index * 0.07}>
-            <Link href={`/journal#${entry.slug}`} className="group block">
+            <Link href={`/journal/${entry.slug}`} className="group block">
               <div className="product-frame aspect-[4/3] overflow-hidden">
                 <Image
                   src={entry.image}

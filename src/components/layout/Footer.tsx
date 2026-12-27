@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { Facebook, Instagram } from '@/components/ui/Icons';
+import { WhatsApp } from '@/components/ui/Icons';
 import { FOOTER_LINKS } from '@/data/site';
+import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/whatsapp';
 
 const columns = [
   { title: 'Shop', links: FOOTER_LINKS.shop },
@@ -30,20 +31,14 @@ export function Footer() {
               Clean, skin-centric care made for slow mornings, long evenings and the skin you
               live in.
             </p>
-            <div className="mt-8 flex items-center gap-3">
+            <div className="mt-8">
               <a
-                href="https://beau.pk"
-                aria-label="BEAU on Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/20 text-cream/70 transition-colors hover:border-gold hover:text-gold"
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-cream/20 px-4 py-2 text-[0.6rem] uppercase tracking-wide text-cream/70 transition-colors hover:border-gold hover:text-gold"
               >
-                <Instagram className="h-4 w-4" />
-              </a>
-              <a
-                href="https://beau.pk"
-                aria-label="BEAU on Facebook"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/20 text-cream/70 transition-colors hover:border-gold hover:text-gold"
-              >
-                <Facebook className="h-4 w-4" />
+                <WhatsApp className="h-3.5 w-3.5" /> {WHATSAPP_DISPLAY}
               </a>
             </div>
           </div>
@@ -73,17 +68,17 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-cream/15 pt-6 text-[0.6rem] uppercase tracking-wide text-cream/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 BEAU Natural Care. All rights reserved.</p>
-          <p className="order-3 sm:order-2">Powered by WooCommerce</p>
+          <p className="order-3 sm:order-2">Dermatologically tested · 7-day easy returns</p>
           <div className="order-2 flex gap-5 sm:order-3">
-            <a href="https://beau.pk/privacy-policy-2/" className="hover:text-cream">
+            <Link href="/policies/privacy" className="hover:text-cream">
               Privacy
-            </a>
-            <a href="https://beau.pk/terms-conditions/" className="hover:text-cream">
+            </Link>
+            <Link href="/policies/terms" className="hover:text-cream">
               Terms
-            </a>
-            <a href="https://beau.pk/returns-exchanges/" className="hover:text-cream">
+            </Link>
+            <Link href="/policies/shipping-returns" className="hover:text-cream">
               Returns
-            </a>
+            </Link>
           </div>
         </div>
       </div>

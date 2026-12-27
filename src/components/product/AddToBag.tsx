@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { ArrowRight, Bag, Minus, Plus } from '@/components/ui/Icons';
+import { WishlistButton } from '@/components/product/WishlistButton';
 import { useCart } from '@/lib/cart';
 import type { BeauProduct } from '@/lib/types';
 
@@ -57,9 +58,12 @@ export function AddToBag({ product }: { product: BeauProduct }) {
         Buy now <ArrowRight className="h-4 w-4" />
       </button>
 
-      <p className="text-xs text-taupe">
-        Free express shipping over Rs 2,000 · 7-day easy returns
-      </p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-xs text-taupe">
+          Free express shipping over Rs 2,000 · 7-day easy returns
+        </p>
+        <WishlistButton product={product} withLabel className="shrink-0" />
+      </div>
     </div>
   );
 }

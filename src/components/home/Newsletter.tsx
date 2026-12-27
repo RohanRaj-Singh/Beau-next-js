@@ -5,10 +5,12 @@ import Image from 'next/image';
 import { useState } from 'react';
 
 import { ArrowRight, Check } from '@/components/ui/Icons';
+import { WHATSAPP_NUMBER } from '@/lib/whatsapp';
 
 export function Newsletter() {
   const [email, setEmail] = useState('');
   const [done, setDone] = useState(false);
+  const [waLink, setWaLink] = useState('');
   const reduce = useReducedMotion();
 
   return (
@@ -45,8 +47,18 @@ export function Newsletter() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-espresso text-cream">
                   <Check className="h-5 w-5" />
                 </span>
-                <p className="font-display text-2xl">You&apos;re on the list.</p>
-                <p className="text-xs text-taupe">Check your inbox for the welcome code.</p>
+                <p className="font-display text-2xl">One last step.</p>
+                <p className="text-xs text-taupe">
+                  Confirm your place on the list in WhatsApp and we&apos;ll send your welcome code.
+                </p>
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-solid mt-2"
+                >
+                  Open WhatsApp <ArrowRight className="h-4 w-4" />
+                </a>
               </motion.div>
             ) : (
               <motion.form
@@ -55,7 +67,12 @@ export function Newsletter() {
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!email.includes('@')) return;
+                  const link = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    `Hello BEAU! Please add me to the BEAU inner circle — my email is ${email.trim()}.`,
+                  )}`;
+                  setWaLink(link);
                   setDone(true);
+                  window.open(link, '_blank', 'noopener,noreferrer');
                 }}
                 className="flex items-center gap-3 border-b border-espresso/30"
               >
