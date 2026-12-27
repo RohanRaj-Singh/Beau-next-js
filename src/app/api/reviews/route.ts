@@ -54,11 +54,14 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
-    } else {
-      console.error('[reviews] Unexpected error', error);
+      return Response.json(
+        { error: 'Reviews are briefly unavailable. Please try again shortly.', code: error.code },
+        { status: 502 },
+      );
     }
+    console.error('[reviews] Unexpected error', error);
     return Response.json(
-      { error: 'Reviews are briefly unavailable. Please try again shortly.' },
+      { error: 'Reviews are briefly unavailable. Please try again shortly.', code: 'UNKNOWN' },
       { status: 502 },
     );
   }

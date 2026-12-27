@@ -70,7 +70,7 @@ export function ProductCard({ product, index = 0, preload = false }: ProductCard
           )}
         </div>
 
-        <div className="absolute inset-x-3 bottom-3 grid translate-y-0 grid-cols-1 gap-1.5 opacity-100 transition-all duration-500 ease-silk focus-within:translate-y-0 focus-within:opacity-100 sm:grid-cols-2 lg:translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100">
+        <div className="absolute inset-x-3 bottom-3 hidden translate-y-0 grid-cols-2 gap-1.5 opacity-100 transition-all duration-500 ease-silk focus-within:translate-y-0 focus-within:opacity-100 lg:grid lg:translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100">
           <button
             type="button"
             onClick={() => add(product)}
@@ -118,6 +118,27 @@ export function ProductCard({ product, index = 0, preload = false }: ProductCard
             </p>
           )}
         </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => add(product)}
+          className="flex items-center justify-center gap-2 border border-espresso/20 px-2 py-2.5 text-[0.55rem] font-medium uppercase tracking-wide text-espresso transition-colors duration-500 hover:border-espresso hover:bg-espresso hover:text-cream"
+          aria-label={`Add ${product.name} to bag`}
+        >
+          Add to bag
+          <Plus className="h-3 w-3" />
+        </button>
+        <button
+          type="button"
+          onClick={buyNow}
+          className="flex items-center justify-center gap-2 bg-espresso px-2 py-2.5 text-[0.55rem] font-medium uppercase tracking-wide text-cream transition-colors duration-500 hover:bg-gold-deep"
+          aria-label={`Buy ${product.name} now`}
+        >
+          Buy now
+          <ArrowRight className="h-3 w-3" />
+        </button>
       </div>
     </motion.article>
   );
