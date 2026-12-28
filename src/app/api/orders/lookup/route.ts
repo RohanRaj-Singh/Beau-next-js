@@ -1,5 +1,7 @@
 import { getOrderByEmail } from '@/lib/woo';
 
+export const maxDuration = 60;
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(request: Request) {

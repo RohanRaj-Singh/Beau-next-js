@@ -1,4 +1,5 @@
 import { JOURNAL_ENTRIES } from '@/data/catalog';
+import { withMemoryCache } from '@/lib/cache';
 import type { JournalEntry, JournalSection } from '@/lib/types';
 import { stripHtml } from '@/lib/utils';
 
@@ -69,66 +70,70 @@ function estimateReadTime(sections: JournalSection[]): string {
 }
 
 async function getRemoteJournalEntries(): Promise<JournalEntry[]> {
-  try {
-    const [postsResponse, categoriesResponse] = await Promise.all([
-      fetch(`${WP_BASE_URL}/wp-json/wp/v2/posts?per_page=30&_embed=wp:featuredmedia`, {
-        next: { revalidate: 600 },
-        signal: AbortSignal.timeout(10000),
-        headers: { Accept: 'application/json' },
-      }),
-      fetch(`${WP_BASE_URL}/wp-json/wp/v2/categories?per_page=100&_fields=id,name`, {
-        next: { revalidate: 600 },
-        signal: AbortSignal.timeout(10000),
-        headers: { Accept: 'application/json' },
-      }).catch(() => null),
-    ]);
+  return withMemoryCache(
+    'wp:journal-posts',
+    async () => {
+      const [postsResponse, categoriesResponse] = await Promise.all([
+        fetch(`${WP_BASE_URL}/wp-json/wp/v2/posts?per_page=30&_embed=wp:featuredmedia`, {
+          next: { revalidate: 600 },
+          signal: AbortSignal.timeout(10000),
+          headers: { Accept: 'application/json' },
+        }),
+        fetch(`${WP_BASE_URL}/wp-json/wp/v2/categories?per_page=100&_fields=id,name`, {
+          next: { revalidate: 600 },
+          signal: AbortSignal.timeout(10000),
+          headers: { Accept: 'application/json' },
+        }).catch(() => null),
+      ]);
 
-    if (!postsResponse.ok) return [];
-    const posts = (await postsResponse.json()) as WpPost[];
-    if (!Array.isArray(posts) || posts.length === 0) return [];
-
-    const categoryById = new Map<number, string>();
-    if (categoriesResponse?.ok) {
-      const categories = (await categoriesResponse.json()) as { id: number; name: string }[];
-      for (const category of categories) {
-        categoryById.set(category.id, stripHtml(category.name));
+      if (!postsResponse.ok) {
+        throw new Error(`WordPress posts responded with ${postsResponse.status}`);
       }
-    }
+      const posts = (await postsResponse.json()) as WpPost[];
+      if (!Array.isArray(posts) || posts.length === 0) return [];
 
-    const entries: JournalEntry[] = [];
-    for (let index = 0; index < posts.length; index++) {
-      const post = posts[index];
-      const title = stripHtml(post.title?.rendered ?? '');
-      const sections = htmlToSections(post.content?.rendered ?? '');
-      const text = `${title} ${sections.map((section) => section.text).join(' ')}`;
+      const categoryById = new Map<number, string>();
+      if (categoriesResponse?.ok) {
+        const categories = (await categoriesResponse.json()) as { id: number; name: string }[];
+        for (const category of categories) {
+          categoryById.set(category.id, stripHtml(category.name));
+        }
+      }
 
-      if (!title || sections.length === 0 || PLACEHOLDER_POST.test(text)) continue;
+      const entries: JournalEntry[] = [];
+      for (let index = 0; index < posts.length; index++) {
+        const post = posts[index];
+        const title = stripHtml(post.title?.rendered ?? '');
+        const sections = htmlToSections(post.content?.rendered ?? '');
+        const text = `${title} ${sections.map((section) => section.text).join(' ')}`;
 
-      const excerpt =
-        stripHtml(post.excerpt?.rendered ?? '') || sections[0].text.slice(0, 180);
-      const image =
-        post._embedded?.['wp:featuredmedia']?.[0]?.source_url ??
-        FALLBACK_IMAGES[index % FALLBACK_IMAGES.length];
-      const categoryName = (post.categories ?? [])
-        .map((id) => categoryById.get(id))
-        .find(Boolean);
+        if (!title || sections.length === 0 || PLACEHOLDER_POST.test(text)) continue;
 
-      entries.push({
-        slug: post.slug,
-        title,
-        excerpt,
-        category: categoryName ?? 'Journal',
-        readTime: estimateReadTime(sections),
-        image,
-        date: formatDate(post.date),
-        sections,
-      });
-    }
+        const excerpt =
+          stripHtml(post.excerpt?.rendered ?? '') || sections[0].text.slice(0, 180);
+        const image =
+          post._embedded?.['wp:featuredmedia']?.[0]?.source_url ??
+          FALLBACK_IMAGES[index % FALLBACK_IMAGES.length];
+        const categoryName = (post.categories ?? [])
+          .map((id) => categoryById.get(id))
+          .find(Boolean);
 
-    return entries;
-  } catch {
-    return [];
-  }
+        entries.push({
+          slug: post.slug,
+          title,
+          excerpt,
+          category: categoryName ?? 'Journal',
+          readTime: estimateReadTime(sections),
+          image,
+          date: formatDate(post.date),
+          sections,
+        });
+      }
+
+      return entries;
+    },
+    () => [],
+  );
 }
 
 /**

@@ -489,16 +489,31 @@ export function CheckoutForm({ config }: { config: CheckoutConfig }) {
             type="submit"
             form="checkout-form"
             disabled={submitting}
-            className="btn-solid mt-6 w-full disabled:cursor-not-allowed disabled:opacity-70"
+            aria-busy={submitting}
+            className="btn-solid mt-6 w-full disabled:cursor-wait disabled:opacity-80"
           >
             {submitting ? (
-              'Placing your order…'
+              <>
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-cream/40 border-t-cream"
+                  aria-hidden
+                />
+                Placing your order…
+              </>
             ) : (
               <>
                 Place order · {formatPrice(total)} <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>
+          {submitting && (
+            <p
+              role="status"
+              className="mt-3 text-center text-[0.6rem] uppercase tracking-wide text-taupe"
+            >
+              Confirming your order with BEAU — please keep this page open.
+            </p>
+          )}
 
           <p className="mt-4 text-[0.6rem] leading-relaxed text-taupe/70">
             By placing this order you agree to our{' '}

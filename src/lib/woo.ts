@@ -1,4 +1,5 @@
 import { PRODUCTS } from '@/data/catalog';
+import { readMemoryCache, withMemoryCache, writeMemoryCache } from '@/lib/cache';
 import {
   pakistanProvinceLabel,
   requiresPaymentRedirect,
@@ -107,28 +108,32 @@ function toCategory(value: string | undefined): ProductCategory | undefined {
 }
 
 async function getStoreProducts(): Promise<Map<number, StoreProduct>> {
-  try {
-    const response = await fetch(`${WOO_BASE_URL}/wp-json/wc/store/v1/products?per_page=50`, {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(10000),
-      headers: { Accept: 'application/json' },
-    });
-
-    if (!response.ok) return new Map();
-    const live = (await response.json()) as StoreProduct[];
-    return new Map(live.map((product) => [product.id, product]));
-  } catch {
-    return new Map();
-  }
+  return withMemoryCache(
+    'woo:store-products',
+    async () => {
+      const response = await fetch(`${WOO_BASE_URL}/wp-json/wc/store/v1/products?per_page=50`, {
+        next: { revalidate: 120 },
+        signal: AbortSignal.timeout(10000),
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error(`Store API responded with ${response.status}`);
+      const live = (await response.json()) as StoreProduct[];
+      return new Map(live.map((product) => [product.id, product]));
+    },
+    () => new Map(),
+  );
 }
 
 async function getRestProducts(): Promise<WooRestProduct[]> {
-  try {
-    const live = await wooRest<WooRestProduct[]>('/products?per_page=100&context=edit', {}, 3600);
-    return Array.isArray(live) ? live : [];
-  } catch {
-    return [];
-  }
+  return withMemoryCache(
+    'woo:products',
+    async () => {
+      const live = await wooRest<WooRestProduct[]>('/products?per_page=100&context=edit', {}, 120);
+      if (!Array.isArray(live)) throw new Error('Unexpected WooCommerce products response');
+      return live;
+    },
+    () => [],
+  );
 }
 
 function buildLiveProduct(
@@ -340,6 +345,7 @@ async function wooRest<T>(path: string, init: RequestInit = {}, revalidate?: num
 
 interface WooShippingZone {
   id: number;
+  name?: string;
 }
 
 interface WooShippingLocation {
@@ -357,38 +363,65 @@ interface WooShippingMethod {
 
 async function readShippingPolicy(): Promise<ShippingPolicy> {
   const policy: ShippingPolicy = { ...DEFAULT_SHIPPING_POLICY };
-  const zones = await wooRest<WooShippingZone[]>('/shipping/zones', {}, 3600);
+  const zones = await wooRest<WooShippingZone[]>('/shipping/zones', {}, 300);
   if (!Array.isArray(zones) || zones.length === 0) return policy;
 
-  let target = zones.find((zone) => zone.id === 0) ?? zones[0];
-  for (const zone of zones) {
-    if (zone.id === 0) continue;
-    try {
-      const locations = await wooRest<WooShippingLocation[]>(
-        `/shipping/zones/${zone.id}/locations`,
-        {},
-        3600,
-      );
-      const coversPakistan = locations.some(
-        (location) => location.type !== 'continent' && location.code?.toUpperCase() === 'PK',
-      );
-      if (coversPakistan) {
-        target = zone;
-        break;
+  // Prefer the zone named for Pakistan, otherwise check zone locations for PK.
+  let pakistanZone = zones.find((zone) => zone.id !== 0 && /pakistan/i.test(zone.name ?? ''));
+  if (!pakistanZone) {
+    for (const zone of zones) {
+      if (zone.id === 0) continue;
+      try {
+        const locations = await wooRest<WooShippingLocation[]>(
+          `/shipping/zones/${zone.id}/locations`,
+          {},
+          300,
+        );
+        const coversPakistan = locations.some(
+          (location) => location.type !== 'continent' && location.code?.toUpperCase() === 'PK',
+        );
+        if (coversPakistan) {
+          pakistanZone = zone;
+          break;
+        }
+      } catch (error) {
+        console.error(
+          `[shipping] locations lookup failed for zone ${zone.id}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
       }
-    } catch {
-      // Try the next zone.
     }
   }
 
-  const methods = await wooRest<WooShippingMethod[]>(
-    `/shipping/zones/${target.id}/methods`,
-    {},
-    3600,
-  );
-  const enabled = (methods ?? []).filter(
-    (method) => method.enabled !== false && method.enabled !== 'no',
-  );
+  const candidates = [
+    ...(pakistanZone ? [pakistanZone] : []),
+    ...zones.filter((zone) => zone.id !== pakistanZone?.id),
+  ];
+
+  let enabled: WooShippingMethod[] = [];
+  for (const zone of candidates) {
+    try {
+      const methods = await wooRest<WooShippingMethod[]>(
+        `/shipping/zones/${zone.id}/methods`,
+        {},
+        300,
+      );
+      const zoneEnabled = (methods ?? []).filter(
+        (method) => method.enabled !== false && method.enabled !== 'no',
+      );
+      if (zoneEnabled.length > 0) {
+        enabled = zoneEnabled;
+        break;
+      }
+    } catch (error) {
+      console.error(
+        `[shipping] methods lookup failed for zone ${zone.id}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
 
   let sawFlatRate = false;
   let sawFreeShipping = false;
@@ -427,11 +460,11 @@ async function readShippingPolicy(): Promise<ShippingPolicy> {
 }
 
 export async function getShippingPolicy(): Promise<ShippingPolicy> {
-  try {
-    return await readShippingPolicy();
-  } catch {
-    return { ...DEFAULT_SHIPPING_POLICY };
-  }
+  return withMemoryCache(
+    'woo:shipping-policy',
+    () => readShippingPolicy(),
+    () => ({ ...DEFAULT_SHIPPING_POLICY }),
+  );
 }
 
 /* --------------------------------- Payments -------------------------------- */
@@ -454,27 +487,29 @@ export const FALLBACK_PAYMENT_METHODS: PaymentMethod[] = [
 const GATEWAY_PRIORITY: Record<string, number> = { cod: 0, bacs: 1, cheque: 2 };
 
 export async function getPaymentMethods(): Promise<PaymentMethod[]> {
-  try {
-    const gateways = await wooRest<WooGateway[]>('/payment_gateways', {}, 300);
-    const methods = (gateways ?? [])
-      .filter(
-        (gateway) =>
-          Boolean(gateway.id) && (gateway.enabled === true || gateway.enabled === 'yes'),
-      )
-      .map((gateway) => ({
-        id: gateway.id as string,
-        title: stripHtml(gateway.title ?? gateway.id ?? '') || (gateway.id as string),
-        description: stripHtml(gateway.description ?? ''),
-      }))
-      .sort(
-        (a, b) =>
-          (GATEWAY_PRIORITY[a.id] ?? 10) - (GATEWAY_PRIORITY[b.id] ?? 10) ||
-          a.title.localeCompare(b.title),
-      );
-    return methods.length > 0 ? methods : FALLBACK_PAYMENT_METHODS;
-  } catch {
-    return FALLBACK_PAYMENT_METHODS;
-  }
+  return withMemoryCache(
+    'woo:payment-methods',
+    async () => {
+      const gateways = await wooRest<WooGateway[]>('/payment_gateways', {}, 300);
+      const methods = (gateways ?? [])
+        .filter(
+          (gateway) =>
+            Boolean(gateway.id) && (gateway.enabled === true || gateway.enabled === 'yes'),
+        )
+        .map((gateway) => ({
+          id: gateway.id as string,
+          title: stripHtml(gateway.title ?? gateway.id ?? '') || (gateway.id as string),
+          description: stripHtml(gateway.description ?? ''),
+        }))
+        .sort(
+          (a, b) =>
+            (GATEWAY_PRIORITY[a.id] ?? 10) - (GATEWAY_PRIORITY[b.id] ?? 10) ||
+            a.title.localeCompare(b.title),
+        );
+      return methods.length > 0 ? methods : FALLBACK_PAYMENT_METHODS;
+    },
+    () => FALLBACK_PAYMENT_METHODS,
+  );
 }
 
 export async function getCheckoutConfig(): Promise<CheckoutConfig> {
@@ -496,26 +531,48 @@ interface WooReviewRecord {
   date_created?: string;
 }
 
-export async function getProductReviews(productId: number, limit = 20): Promise<ProductReview[]> {
+export interface ProductReviewsResult {
+  reviews: ProductReview[];
+  unavailable: boolean;
+}
+
+async function loadProductReviews(productId: number, limit: number): Promise<ProductReview[]> {
+  const records = await wooRest<WooReviewRecord[]>(
+    `/products/reviews?product=${productId}&status=approved&per_page=${limit}&orderby=date&order=desc`,
+  );
+  return (records ?? [])
+    .map((record) => ({
+      id: Number(record.id ?? 0),
+      reviewer: stripHtml(record.reviewer ?? '') || 'A BEAU customer',
+      review: stripHtml(record.review ?? ''),
+      rating: toRating(record.rating),
+      verified: Boolean(record.verified),
+      date: record.date_created ?? '',
+    }))
+    .filter((review) => review.review.length > 0);
+}
+
+export async function getProductReviewsResult(
+  productId: number,
+  limit = 20,
+): Promise<ProductReviewsResult> {
+  const key = `woo:reviews:${productId}`;
   try {
-    const records = await wooRest<WooReviewRecord[]>(
-      `/products/reviews?product_id=${productId}&status=approved&per_page=${limit}&orderby=date&order=desc`,
-      {},
-      300,
+    const reviews = await loadProductReviews(productId, limit);
+    return { reviews: writeMemoryCache(key, reviews), unavailable: false };
+  } catch (error) {
+    console.error(
+      `[reviews] could not load reviews for product ${productId}: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
     );
-    return (records ?? [])
-      .map((record) => ({
-        id: Number(record.id ?? 0),
-        reviewer: stripHtml(record.reviewer ?? '') || 'A BEAU customer',
-        review: stripHtml(record.review ?? ''),
-        rating: toRating(record.rating),
-        verified: Boolean(record.verified),
-        date: record.date_created ?? '',
-      }))
-      .filter((review) => review.review.length > 0);
-  } catch {
-    return [];
+    return { reviews: readMemoryCache<ProductReview[]>(key) ?? [], unavailable: true };
   }
+}
+
+export async function getProductReviews(productId: number, limit = 20): Promise<ProductReview[]> {
+  const result = await getProductReviewsResult(productId, limit);
+  return result.reviews;
 }
 
 export interface ReviewInput {

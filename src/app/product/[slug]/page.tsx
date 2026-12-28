@@ -11,7 +11,9 @@ import { ArrowRight, Flask, Return, Truck } from '@/components/ui/Icons';
 import { Stars } from '@/components/ui/Stars';
 import { PRODUCTS } from '@/data/catalog';
 import { discountPercent, formatPrice } from '@/lib/utils';
-import { getProduct, getProductReviews, getRelatedProducts } from '@/lib/woo';
+import { getProduct, getProductReviewsResult, getRelatedProducts } from '@/lib/woo';
+
+export const dynamic = 'force-dynamic';
 
 export function generateStaticParams() {
   return PRODUCTS.map((product) => ({ slug: product.slug }));
@@ -42,18 +44,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  const [related, reviews] = await Promise.all([
+  const [related, reviewsResult] = await Promise.all([
     getRelatedProducts(slug, 4),
-    getProductReviews(product.id),
+    getProductReviewsResult(product.id),
   ]);
+  const reviews = reviewsResult.reviews;
+  const reviewsUnavailable = reviewsResult.unavailable;
 
   const ratedReviews = reviews.filter((review) => review.rating > 0);
   const reviewsAverage =
     ratedReviews.length > 0
       ? ratedReviews.reduce((sum, review) => sum + review.rating, 0) / ratedReviews.length
       : 0;
-  const averageRating = product.rating && product.rating > 0 ? product.rating : reviewsAverage;
-  const reviewCount = product.reviewCount ?? reviews.length;
+  const averageRating =
+    ratedReviews.length > 0 ? reviewsAverage : product.rating && product.rating > 0 ? product.rating : 0;
+  const reviewCount =
+    reviews.length > 0
+      ? Math.max(reviews.length, product.reviewCount ?? 0)
+      : product.reviewCount ?? 0;
   const off = discountPercent(product.price, product.regularPrice);
 
   return (
@@ -90,14 +98,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   ? `${averageRating > 0 ? averageRating.toFixed(1) : '—'} · ${reviewCount} ${
                       reviewCount === 1 ? 'review' : 'reviews'
                     }`
-                  : 'No reviews yet'}
+                  : reviewsUnavailable
+                    ? 'Reviews unavailable'
+                    : 'No reviews yet'}
               </span>
-              <a
-                href="#reviews"
-                className="text-[0.62rem] uppercase tracking-wide text-gold-deep underline-offset-4 hover:underline"
-              >
-                {reviewCount > 0 ? 'Read reviews' : 'Write a review'}
-              </a>
+              {!reviewsUnavailable && (
+                <a
+                  href="#reviews"
+                  className="text-[0.62rem] uppercase tracking-wide text-gold-deep underline-offset-4 hover:underline"
+                >
+                  {reviewCount > 0 ? 'Read reviews' : 'Write a review'}
+                </a>
+              )}
             </div>
 
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
@@ -185,6 +197,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         reviews={reviews}
         averageRating={averageRating}
         reviewCount={reviewCount}
+        unavailable={reviewsUnavailable}
       />
 
       <section className="border-t border-espresso/10 bg-cream/60 py-16 lg:py-24">

@@ -9,6 +9,7 @@ interface ProductReviewsProps {
   reviews: ProductReview[];
   averageRating: number;
   reviewCount: number;
+  unavailable?: boolean;
 }
 
 const DISTRIBUTION_STARS = [5, 4, 3, 2, 1];
@@ -30,6 +31,7 @@ export function ProductReviews({
   reviews,
   averageRating,
   reviewCount,
+  unavailable = false,
 }: ProductReviewsProps) {
   const distribution = DISTRIBUTION_STARS.map((star) => ({
     star,
@@ -60,7 +62,9 @@ export function ProductReviews({
                 <p className="mt-1 text-[0.62rem] uppercase tracking-wide text-taupe">
                   {reviewCount > 0
                     ? `${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}`
-                    : 'No reviews yet'}
+                    : unavailable
+                      ? 'Reviews unavailable'
+                      : 'No reviews yet'}
                 </p>
               </div>
             </div>
@@ -90,7 +94,9 @@ export function ProductReviews({
             <p className="mt-8 max-w-sm text-sm leading-relaxed text-taupe">
               {reviews.length > 0
                 ? 'Honest notes from people who have made BEAU part of their ritual.'
-                : 'Every ritual starts somewhere. If you have tried this piece, we would love to hear how it felt.'}
+                : unavailable
+                  ? 'We could not reach the review desk just now. Please check back in a moment.'
+                  : 'Every ritual starts somewhere. If you have tried this piece, we would love to hear how it felt.'}
             </p>
           </div>
 
@@ -133,15 +139,20 @@ export function ProductReviews({
             ) : (
               <div className="flex min-h-[15rem] flex-col items-center justify-center gap-2 bg-champagne/35 px-6 text-center">
                 <Stars rating={0} size={17} />
-                <p className="mt-2 font-display text-2xl">No reviews yet.</p>
+                <p className="mt-2 font-display text-2xl">
+                  {unavailable ? 'Reviews are resting.' : 'No reviews yet.'}
+                </p>
                 <p className="max-w-xs text-sm leading-relaxed text-taupe">
-                  Share your experience — the next person choosing their ritual will thank you.
+                  {unavailable
+                    ? 'We could not reach the review desk just now. Please check back shortly.'
+                    : 'Share your experience — the next person choosing their ritual will thank you.'}
                 </p>
               </div>
             )}
           </div>
         </div>
 
+        {!unavailable && (
         <div className="mt-14 border border-espresso/10 bg-cream p-6 sm:p-8 lg:p-10">
           <div className="grid gap-8 lg:grid-cols-[0.55fr_1fr] lg:gap-14">
             <div>
@@ -157,6 +168,7 @@ export function ProductReviews({
             <ReviewForm productId={productId} productName={productName} />
           </div>
         </div>
+        )}
       </div>
     </section>
   );

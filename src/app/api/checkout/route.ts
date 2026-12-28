@@ -1,6 +1,8 @@
 import { validateCheckoutPayload } from '@/lib/checkout';
 import { createWooOrder, WooApiError } from '@/lib/woo';
 
+export const maxDuration = 60;
+
 const UNAVAILABLE_MESSAGE =
   'Checkout is briefly unavailable. Please try again in a moment, or message us on WhatsApp.';
 
